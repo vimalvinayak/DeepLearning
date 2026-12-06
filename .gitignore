@@ -1,0 +1,6 @@
+﻿# Jupyter auto-save copies
+.ipynb_checkpoints/
+# Python cache
+__pycache__/
+# Office lock files (created while a document is open)
+~$*
