@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Predictor</h1>
+    <p>Two Keras models: an image classifier (CNN) and a house price predictor (ANN).</p>
+  </header>
+
+  <nav class="tabs">
+    <a href="{{ url_for('index', tab='image') }}" class="{{ 'active' if tab == 'image' else '' }}">Image classifier</a>
+    <a href="{{ url_for('index', tab='house') }}" class="{{ 'active' if tab == 'house' else '' }}">House price</a>
+  </nav>
+
+  <main>
+    {% if page_error %}<p class="error">{{ page_error }}</p>{% endif %}
+
+    {% if tab == 'image' %}
+    <!-- ===== Tab 1: CIFAR-10 image classifier ===== -->
+    <section class="card">
+      <h2>What is in this photo?</h2>
+      <p class="hint">Recognises 10 things: {{ classes | join(', ') }}.
+        Works best when the object fills most of the photo.</p>
+
+      <form action="{{ url_for('predict_image') }}" method="post" enctype="multipart/form-data">
+        <input type="file" name="image" accept="image/*" required>
+        <button type="submit">Predict</button>
+      </form>
+
+      {% if image_error %}<p class="error">{{ image_error }}</p>{% endif %}
+
+      {% if result %}
+      {% set top = result.predictions[0] %}
+      <div class="result">
+        <img src="{{ result.preview }}" alt="Your uploaded image">
+        <div>
+          <p class="answer">{{ top.label | capitalize }} <span>{{ '%.0f' % (top.confidence * 100) }}% sure</span></p>
+          <ul class="bars">
+            {% for p in result.predictions %}
+            {% set pct = p.confidence * 100 %}
+            <li>
+              <span class="bar-label">{{ p.label }}</span>
+              <span class="bar"><span style="width: {{ '%.1f' % pct }}%"></span></span>
+              <span class="bar-value">{{ '%.1f' % pct }}%</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+    </section>
+
+    {% else %}
+    <!-- ===== Tab 2: Boston house price ===== -->
+    <section class="card">
+      <h2>Boston house price</h2>
+      <p class="hint">Pre-filled with a typical house. Change any value and predict.</p>
+
+      <form action="{{ url_for('predict_house') }}" method="post" class="grid">
+        {% for f in features %}
+        <label>
+          <span>{{ f.label }} <code>{{ f.name }}</code></span>
+          <input type="number" step="any" min="0" name="{{ f.name }}"
+                 value="{{ form.get(f.name, f.example) }}" required>
+        </label>
+        {% endfor %}
+        <button type="submit">Predict price</button>
+      </form>
+
+      {% if house_error %}<p class="error">{{ house_error }}</p>{% endif %}
+
+      {% if price is defined %}
+      <div class="result">
+        <div>
+          <p class="answer">Estimated price: ${{ '{:,}'.format(price) }}</p>
+          <p class="hint">Based on 1970s Boston data, where prices were capped at $50,000.
+            The model's average error on unseen houses is about $2,850.</p>
+        </div>
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

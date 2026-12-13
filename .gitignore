@@ -2,5 +2,8 @@
 .ipynb_checkpoints/
 # Python cache
 __pycache__/
+.pytest_cache/
 # Office lock files (created while a document is open)
 ~$*
+# Third-party test photos (Wikimedia Commons) - used locally only, not ours to publish
+CIFAR-10/test_images/
